@@ -1,0 +1,50 @@
+{# Bearbeitungsformular (Status, Zuständigkeit, Sichtbarkeit, Kommentar) – genutzt von Detailansicht und Verwaltung #}
+{% trans_default_domain 'contao_default' %}
+
+<form method="post" class="pm-edit">
+    <input type="hidden" name="FORM_SUBMIT" value="{{ form.id }}">
+    <input type="hidden" name="REQUEST_TOKEN" value="{{ contao.request_token }}">
+    <input type="hidden" name="status_before" value="{{ form.current.status }}">
+
+    <div class="pm-edit__row">
+        <label for="{{ form.id }}-status">{{ 'PM.statusLabel'|trans }}</label>
+        <select id="{{ form.id }}-status" name="status">
+            {% for status in form.statuses %}
+                <option value="{{ status }}"{% if status == form.current.status %} selected{% endif %}>{{ ('PM.status.' ~ status)|trans }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    {% if form.can_assign %}
+        <div class="pm-edit__row">
+            <label for="{{ form.id }}-assignee">{{ 'PM.assignee'|trans }}</label>
+            <select id="{{ form.id }}-assignee" name="assignee">
+                <option value="0">– {{ 'PM.nobody'|trans }} –</option>
+                {% for id, name in form.assignees %}
+                    <option value="{{ id }}"{% if id == form.current.assignee %} selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="pm-edit__row">
+            <label for="{{ form.id }}-visibility">{{ 'PM.visibilityLabel'|trans }}</label>
+            <select id="{{ form.id }}-visibility" name="visibility">
+                {% for visibility in form.visibilities %}
+                    <option value="{{ visibility }}"{% if visibility == form.current.visibility %} selected{% endif %}>{{ ('PM.visibility.' ~ visibility)|trans }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    {% endif %}
+
+    <div class="pm-edit__row pm-edit__row--comment">
+        <label for="{{ form.id }}-comment">{{ 'PM.comment'|trans }}</label>
+        <textarea id="{{ form.id }}-comment" name="comment" rows="2" maxlength="500"></textarea>
+    </div>
+
+    <div class="pm-edit__row pm-edit__row--checkbox">
+        <input type="checkbox" id="{{ form.id }}-internal" name="internal" value="1">
+        <label for="{{ form.id }}-internal">{{ 'PM.internal'|trans }}</label>
+    </div>
+
+    <button type="submit">{{ 'PM.save'|trans }}</button>
+</form>

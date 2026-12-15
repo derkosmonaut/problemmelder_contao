@@ -1,0 +1,43 @@
+parameters:
+    # Nach so vielen Tagen werden Fotos und E-Mail-Adressen von Gästen
+    # bei erledigten/abgelehnten Meldungen gelöscht. Überschreibbar in config/config.yaml.
+    problemmelder.retention_days: 180
+
+    # Speicherort der Fotos (relativ zum Projektverzeichnis, muss in files/ liegen,
+    # Ordner bleibt geschützt – also KEINE .public-Datei anlegen!)
+    problemmelder.upload_dir: '%contao.upload_path%/problemmelder'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            $projectDir: '%kernel.project_dir%'
+            $uploadDir: '%problemmelder.upload_dir%'
+            $retentionDays: '%problemmelder.retention_days%'
+
+    Derkosmonaut\ProblemmelderBundle\:
+        resource: ../src/
+        exclude:
+            - ../src/ContaoManager/
+            - ../src/Enum/
+            - ../src/Model/
+            - ../src/ProblemmelderBundle.php
+
+    Derkosmonaut\ProblemmelderBundle\Security\SpamGuard:
+        arguments:
+            $altcha: '@contao.altcha'
+            $secret: '%kernel.secret%'
+
+    Derkosmonaut\ProblemmelderBundle\Service\ImageProcessor:
+        arguments:
+            $imagine: '@contao.image.imagine'
+
+    Derkosmonaut\ProblemmelderBundle\Controller\ImageController:
+        public: true
+        arguments:
+            $uriSigner: '@uri_signer'
+
+    Derkosmonaut\ProblemmelderBundle\Service\ReportPresenter:
+        arguments:
+            $uriSigner: '@uri_signer'

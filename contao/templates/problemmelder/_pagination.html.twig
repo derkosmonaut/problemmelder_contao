@@ -1,0 +1,13 @@
+{% trans_default_domain 'contao_default' %}
+
+{% if pagination.pages > 1 %}
+    <nav class="pm-pagination" aria-label="Seiten">
+        {% if pagination.page > 1 %}
+            <a href="?{{ app.request.query.all|merge({(pagination.param): pagination.page - 1})|url_encode }}" rel="prev">{{ 'PM.prev'|trans }}</a>
+        {% endif %}
+        <span class="pm-pagination__info">{{ pagination.page }} / {{ pagination.pages }}</span>
+        {% if pagination.page < pagination.pages %}
+            <a href="?{{ app.request.query.all|merge({(pagination.param): pagination.page + 1})|url_encode }}" rel="next">{{ 'PM.next'|trans }}</a>
+        {% endif %}
+    </nav>
+{% endif %}

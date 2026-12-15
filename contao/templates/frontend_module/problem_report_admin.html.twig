@@ -1,0 +1,55 @@
+{% extends '@Contao/frontend_module/_base.html.twig' %}
+{% trans_default_domain 'contao_default' %}
+
+{% block content %}
+    <form method="get" class="pm-filter">
+        <label for="pm-admin-status">{{ 'PM.statusLabel'|trans }}</label>
+        <select id="pm-admin-status" name="status">
+            <option value="">{{ 'PM.allStatuses'|trans }}</option>
+            <option value="all"{% if active.status == 'all' %} selected{% endif %}>{{ 'PM.allStatusesIncl'|trans }}</option>
+            {% for status in statuses %}
+                <option value="{{ status }}"{% if active.status == status %} selected{% endif %}>{{ ('PM.status.' ~ status)|trans }}</option>
+            {% endfor %}
+        </select>
+
+        {% if is_admin %}
+            <label for="pm-admin-assignee">{{ 'PM.assignee'|trans }}</label>
+            <select id="pm-admin-assignee" name="assignee">
+                <option value="">{{ 'PM.everyone'|trans }}</option>
+                <option value="me"{% if active.assignee == 'me' %} selected{% endif %}>{{ 'PM.mine'|trans }}</option>
+                <option value="none"{% if active.assignee == 'none' %} selected{% endif %}>{{ 'PM.unassigned'|trans }}</option>
+            </select>
+        {% endif %}
+
+        {% if categories is not empty %}
+            <label for="pm-admin-category">{{ 'PM.category'|trans }}</label>
+            <select id="pm-admin-category" name="category">
+                <option value="">{{ 'PM.allCategories'|trans }}</option>
+                {% for id, title in categories %}
+                    <option value="{{ id }}"{% if active.category == id %} selected{% endif %}>{{ title }}</option>
+                {% endfor %}
+            </select>
+        {% endif %}
+
+        <button type="submit">{{ 'PM.filter'|trans }}</button>
+    </form>
+
+    {% if items is empty %}
+        <p class="pm-empty">{{ 'PM.empty'|trans }}</p>
+    {% else %}
+        <div class="pm-admin-list">
+            {% for item in items %}
+                <div class="pm-admin-item">
+                    {% include '@Contao/problemmelder/_item.html.twig' with {item: item} %}
+                    {% if item.edit_form %}
+                        <details class="pm-admin-item__edit">
+                            <summary>{{ 'PM.edit'|trans }}</summary>
+                            {% include '@Contao/problemmelder/_edit_form.html.twig' with {form: item.edit_form} %}
+                        </details>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        {% include '@Contao/problemmelder/_pagination.html.twig' %}
+    {% endif %}
+{% endblock %}

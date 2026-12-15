@@ -1,0 +1,172 @@
+{% extends '@Contao/frontend_module/_base.html.twig' %}
+{% trans_default_domain 'contao_default' %}
+
+{% macro error(errors, field) %}
+    {% if errors[field] is defined %}
+        <p class="pm-error" id="pm-err-{{ field }}">{{ ('PM.error.' ~ errors[field])|trans }}</p>
+    {% endif %}
+{% endmacro %}
+
+{% block content %}
+    {% import _self as m %}
+
+    {% if state == 'login_required' %}
+        <p class="pm-message">{{ 'PM.loginRequired'|trans }}</p>
+    {% elseif state == 'sent' %}
+        <p class="pm-message pm-message--success" role="status">{{ 'PM.sent'|trans }}</p>
+    {% elseif state == 'sent_guest' %}
+        <p class="pm-message pm-message--success" role="status">{{ 'PM.sentGuest'|trans }}</p>
+    {% elseif state == 'confirmed' %}
+        <p class="pm-message pm-message--success" role="status">{{ 'PM.confirmed'|trans }}</p>
+    {% elseif state == 'confirm_invalid' %}
+        <p class="pm-message pm-message--error" role="alert">{{ 'PM.confirmInvalid'|trans }}</p>
+    {% else %}
+        <form method="post" enctype="multipart/form-data" class="pm-form" novalidate
+              data-pm-form
+              data-max-images="{{ settings.max_images }}"
+              data-image-size="{{ settings.image_size }}"
+              data-txt-processing="{{ 'PM.imagesProcessing'|trans }}"
+              data-txt-locating="{{ 'PM.locating'|trans }}"
+              data-txt-located="{{ 'PM.located'|trans }}"
+              data-txt-location-failed="{{ 'PM.locationFailed'|trans }}"
+              data-txt-too-many="{{ 'PM.error.tooManyImages'|trans }}">
+            <input type="hidden" name="FORM_SUBMIT" value="{{ form_id }}">
+            <input type="hidden" name="REQUEST_TOKEN" value="{{ contao.request_token }}">
+
+            {% if errors._form is defined %}
+                <p class="pm-message pm-message--error" role="alert">{{ ('PM.error.' ~ errors._form)|trans }}</p>
+            {% endif %}
+
+            {# Titel #}
+            <div class="pm-field">
+                <label for="pm-title-{{ form_id }}">{{ 'PM.title'|trans }} <span class="mandatory">*</span></label>
+                <input type="text" id="pm-title-{{ form_id }}" name="title" maxlength="255" required
+                       placeholder="{{ 'PM.titlePlaceholder'|trans }}" value="{{ values.title|default }}"
+                       {% if errors.title is defined %}aria-invalid="true" aria-describedby="pm-err-title"{% endif %}>
+                {{ m.error(errors, 'title') }}
+            </div>
+
+            {# Kategorie #}
+            {% if settings.use_categories and categories is not empty %}
+                <div class="pm-field">
+                    <label for="pm-category-{{ form_id }}">{{ 'PM.category'|trans }} <span class="mandatory">*</span></label>
+                    <select id="pm-category-{{ form_id }}" name="category" required
+                            {% if errors.category is defined %}aria-invalid="true" aria-describedby="pm-err-category"{% endif %}>
+                        <option value="">{{ 'PM.pleaseSelect'|trans }}</option>
+                        {% for id, title in categories %}
+                            <option value="{{ id }}"{% if values.category|default == id %} selected{% endif %}>{{ title }}</option>
+                        {% endfor %}
+                    </select>
+                    {{ m.error(errors, 'category') }}
+                </div>
+            {% endif %}
+
+            {# Beschreibung #}
+            <div class="pm-field">
+                <label for="pm-description-{{ form_id }}">{{ 'PM.description'|trans }} <span class="mandatory">*</span></label>
+                <textarea id="pm-description-{{ form_id }}" name="description" rows="5" maxlength="5000" required
+                          {% if errors.description is defined %}aria-invalid="true" aria-describedby="pm-err-description"{% endif %}>{{ values.description|default }}</textarea>
+                {{ m.error(errors, 'description') }}
+            </div>
+
+            {# Ort: Freitext + optional GPS #}
+            {% if settings.location_mode != 'off' %}
+                <div class="pm-field pm-location">
+                    <label for="pm-location-{{ form_id }}">
+                        {{ 'PM.location'|trans }}{% if settings.location_mode == 'mandatory' %} <span class="mandatory">*</span>{% endif %}
+                    </label>
+                    <input type="text" id="pm-location-{{ form_id }}" name="location_text" maxlength="255"
+                           placeholder="{{ 'PM.locationPlaceholder'|trans }}" value="{{ values.location_text|default }}"
+                           {% if errors.location_text is defined %}aria-invalid="true" aria-describedby="pm-err-location_text"{% endif %}>
+                    {{ m.error(errors, 'location_text') }}
+
+                    {% if settings.geolocation %}
+                        <div class="pm-geo" data-pm-geo hidden>
+                            <button type="button" class="pm-geo__button" data-pm-geo-button>{{ 'PM.useLocation'|trans }}</button>
+                            <button type="button" class="pm-geo__remove" data-pm-geo-remove hidden>{{ 'PM.removeLocation'|trans }}</button>
+                            <p class="pm-geo__status" data-pm-geo-status aria-live="polite"></p>
+                        </div>
+                        <input type="hidden" name="lat" value="{{ values.lat|default }}" data-pm-lat>
+                        <input type="hidden" name="lng" value="{{ values.lng|default }}" data-pm-lng>
+                        <input type="hidden" name="geo_accuracy" value="{{ values.geo_accuracy|default }}" data-pm-accuracy>
+                        <input type="hidden" name="geo_source" value="{{ values.geo_source|default }}" data-pm-source>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            {# Fotos #}
+            {% if settings.max_images > 0 %}
+                <div class="pm-field pm-images">
+                    <label for="pm-images-{{ form_id }}">{{ 'PM.images'|trans([settings.max_images]) }}</label>
+                    {# Ohne capture-Attribut kann man zwischen Kamera und Galerie wählen #}
+                    <input type="file" id="pm-images-{{ form_id }}" name="images[]" accept="image/*" multiple
+                           data-pm-images aria-describedby="pm-images-hint-{{ form_id }}">
+                    <p class="pm-hint" id="pm-images-hint-{{ form_id }}">{{ 'PM.imagesHint'|trans }}</p>
+                    <div class="pm-images__preview" data-pm-preview></div>
+                    <p class="pm-images__status" data-pm-images-status aria-live="polite"></p>
+                    {{ m.error(errors, 'images') }}
+                </div>
+            {% endif %}
+
+            {# Gäste #}
+            {% if is_guest %}
+                <div class="pm-field">
+                    <label for="pm-name-{{ form_id }}">{{ 'PM.yourName'|trans }} <span class="mandatory">*</span></label>
+                    <input type="text" id="pm-name-{{ form_id }}" name="reporter_name" maxlength="128" required autocomplete="name"
+                           value="{{ values.reporter_name|default }}"
+                           {% if errors.reporter_name is defined %}aria-invalid="true" aria-describedby="pm-err-reporter_name"{% endif %}>
+                    {{ m.error(errors, 'reporter_name') }}
+                </div>
+
+                <div class="pm-field">
+                    <label for="pm-email-{{ form_id }}">{{ 'PM.yourEmail'|trans }} <span class="mandatory">*</span></label>
+                    <input type="email" id="pm-email-{{ form_id }}" name="reporter_email" maxlength="255" required autocomplete="email"
+                           value="{{ values.reporter_email|default }}" aria-describedby="pm-email-hint-{{ form_id }}{% if errors.reporter_email is defined %} pm-err-reporter_email{% endif %}"
+                           {% if errors.reporter_email is defined %}aria-invalid="true"{% endif %}>
+                    <p class="pm-hint" id="pm-email-hint-{{ form_id }}">{{ 'PM.emailHint'|trans }}</p>
+                    {{ m.error(errors, 'reporter_email') }}
+                </div>
+
+                <div class="pm-field pm-field--checkbox">
+                    <input type="checkbox" id="pm-privacy-{{ form_id }}" name="privacy" value="1" required
+                           {% if errors.privacy is defined %}aria-invalid="true" aria-describedby="pm-err-privacy"{% endif %}>
+                    <label for="pm-privacy-{{ form_id }}">
+                        {{ 'PM.privacy'|trans }}
+                        {% if privacy_page %}
+                            (<a href="{{ content_url(privacy_page) }}" target="_blank">{{ 'PM.privacyLink'|trans }}</a>)
+                        {% endif %}
+                    </label>
+                    {{ m.error(errors, 'privacy') }}
+                </div>
+
+                {# Honeypot: für Menschen unsichtbar #}
+                <div class="pm-hp" aria-hidden="true" style="position:absolute;left:-9999px">
+                    <label for="pm-hp-{{ form_id }}">{{ 'PM.honeypot'|trans }}</label>
+                    <input type="text" id="pm-hp-{{ form_id }}" name="{{ honeypot }}" tabindex="-1" autocomplete="off">
+                </div>
+                <input type="hidden" name="pm_stamp" value="{{ stamp }}">
+
+                {# ALTCHA (Contao-Bordmittel) #}
+                {% if altcha %}
+                    {% if altcha.secure %}
+                        {% add 'altcha' to body %}
+                            <script src="{{ asset('js/altcha.min.js', 'contao-components/altcha') }}" type="module"></script>
+                        {% endadd %}
+                        <altcha-widget name="pm_altcha" challengeurl="{{ altcha.challenge_url }}" maxnumber="{{ altcha.max_number }}"
+                                       workerurl="{{ asset('js/worker.js', 'contao-components/altcha') }}" auto="onsubmit" hidelogo></altcha-widget>
+                    {% else %}
+                        <p class="pm-message pm-message--error">{{ 'ERR.altchaInsecureConnection'|trans }}</p>
+                    {% endif %}
+                {% endif %}
+            {% endif %}
+
+            <div class="pm-submit">
+                <button type="submit" data-pm-submit>{{ 'PM.submit'|trans }}</button>
+            </div>
+        </form>
+
+        {% add 'problemmelder_js' to body %}
+            <script src="{{ asset('problemmelder.js', 'problemmelder') }}" defer></script>
+        {% endadd %}
+    {% endif %}
+{% endblock %}

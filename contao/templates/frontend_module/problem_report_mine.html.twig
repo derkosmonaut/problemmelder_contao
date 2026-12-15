@@ -1,0 +1,14 @@
+{% extends '@Contao/frontend_module/_base.html.twig' %}
+{% trans_default_domain 'contao_default' %}
+
+{% block content %}
+    {% if items is empty %}
+        <p class="pm-empty">{{ 'PM.empty'|trans }}</p>
+    {% else %}
+        <div class="pm-list">
+            {% for item in items %}
+                {% include '@Contao/problemmelder/_item.html.twig' with {item: item} %}
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

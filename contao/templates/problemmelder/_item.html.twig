@@ -1,0 +1,20 @@
+{# Eine Meldung in Listen #}
+{% trans_default_domain 'contao_default' %}
+
+<article class="pm-item pm-item--{{ item.status }}">
+    <header class="pm-item__header">
+        <h3 class="pm-item__title">
+            {% if item.url %}<a href="{{ item.url }}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}
+        </h3>
+        <span class="pm-badge pm-badge--{{ item.status }}">{{ ('PM.status.' ~ item.status)|trans }}</span>
+        {% if item.visibility == 'internal' %}<span class="pm-badge pm-badge--internal">{{ 'PM.visibility.internal'|trans }}</span>{% endif %}
+    </header>
+
+    <dl class="pm-item__meta">
+        <dt>{{ 'PM.reportedAt'|trans }}</dt><dd><time datetime="{{ item.reported_at|date('Y-m-d') }}">{{ item.reported_at|date(contao.date_format) }}</time></dd>
+        {% if item.category %}<dt>{{ 'PM.category'|trans }}</dt><dd>{{ item.category }}</dd>{% endif %}
+        {% if item.location %}<dt>{{ 'PM.location'|trans }}</dt><dd>{{ item.location }}</dd>{% endif %}
+        {% if item.assignee is not null %}<dt>{{ 'PM.assignee'|trans }}</dt><dd>{{ item.assignee ?: 'PM.nobody'|trans }}</dd>{% endif %}
+        {% if item.reporter %}<dt>{{ 'PM.reporter'|trans }}</dt><dd>{{ item.reporter }}</dd>{% endif %}
+    </dl>
+</article>

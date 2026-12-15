@@ -1,0 +1,81 @@
+{% extends '@Contao/frontend_module/_base.html.twig' %}
+{% trans_default_domain 'contao_default' %}
+
+{% block content %}
+    <article class="pm-detail pm-detail--{{ report.status }}">
+        <header>
+            <h2>{{ report.title }}</h2>
+            <span class="pm-badge pm-badge--{{ report.status }}">{{ ('PM.status.' ~ report.status)|trans }}</span>
+            {% if is_staff %}
+                <span class="pm-badge pm-badge--{{ report.visibility }}">{{ ('PM.visibility.' ~ report.visibility)|trans }}</span>
+            {% endif %}
+        </header>
+
+        <dl class="pm-detail__meta">
+            <dt>{{ 'PM.reportedAt'|trans }}</dt><dd>{{ report.reported_at|date(contao.date_format) }}</dd>
+            {% if report.category %}<dt>{{ 'PM.category'|trans }}</dt><dd>{{ report.category }}</dd>{% endif %}
+            {% if report.location %}<dt>{{ 'PM.location'|trans }}</dt><dd>{{ report.location }}</dd>{% endif %}
+            {% if report.lat and report.lng %}
+                <dt>GPS</dt>
+                <dd>
+                    {# Link statt eingebetteter Karte – lädt nichts von Dritten, bis man klickt #}
+                    <a href="https://www.openstreetmap.org/?mlat={{ report.lat }}&mlon={{ report.lng }}#map=18/{{ report.lat }}/{{ report.lng }}" target="_blank" rel="noopener">{{ 'PM.showOnMap'|trans }}</a>
+                    {% if report.geo_accuracy %}(± {{ report.geo_accuracy }} m){% endif %}
+                </dd>
+            {% endif %}
+            {% if report.assignee is not null %}<dt>{{ 'PM.assignee'|trans }}</dt><dd>{{ report.assignee ?: 'PM.nobody'|trans }}</dd>{% endif %}
+            {% if report.reporter %}
+                <dt>{{ 'PM.reporter'|trans }}</dt>
+                <dd>{{ report.reporter }}{% if report.reporter_email %} (<a href="mailto:{{ report.reporter_email }}">{{ report.reporter_email }}</a>){% endif %}</dd>
+            {% endif %}
+        </dl>
+
+        <div class="pm-detail__description">{{ report.description|nl2br }}</div>
+
+        {% if report.images is not empty %}
+            <ul class="pm-detail__images">
+                {% for src in report.images %}
+                    <li><a href="{{ src }}" target="_blank"><img src="{{ src }}" alt="" loading="lazy"></a></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if edit_form %}
+            <section class="pm-detail__edit">
+                {% include '@Contao/problemmelder/_edit_form.html.twig' with {form: edit_form} %}
+            </section>
+        {% endif %}
+
+        <section class="pm-timeline">
+            <h3>{{ 'PM.history'|trans }}</h3>
+            <ol>
+                {% for entry in timeline %}
+                    <li class="pm-timeline__entry pm-timeline__entry--{{ entry.type }}{% if entry.internal %} is-internal{% endif %}">
+                        <time datetime="{{ entry.date|date('c') }}">{{ entry.date|date(contao.datim_format) }}</time>
+                        <strong>{{ ('PM.entryType.' ~ entry.type)|trans }}</strong>
+                        {% if entry.type == 'status' %}
+                            → {{ ('PM.status.' ~ entry.new)|trans }}
+                        {% elseif entry.type == 'assign' %}
+                            → {{ entry.new_label ?: 'PM.nobody'|trans }}
+                        {% elseif entry.type == 'visibility' %}
+                            → {{ ('PM.visibility.' ~ entry.new)|trans }}
+                        {% endif %}
+                        {% if entry.author %}<span class="pm-timeline__author">· {{ entry.author }}</span>{% endif %}
+                        {% if entry.internal %}<span class="pm-badge pm-badge--internal">{{ 'PM.visibility.internal'|trans }}</span>{% endif %}
+                        {% if entry.text %}<p>{{ entry.text|nl2br }}</p>{% endif %}
+                    </li>
+                {% endfor %}
+            </ol>
+        </section>
+
+        {% if reply_form %}
+            <form method="post" class="pm-reply">
+                <input type="hidden" name="FORM_SUBMIT" value="{{ reply_form }}">
+                <input type="hidden" name="REQUEST_TOKEN" value="{{ contao.request_token }}">
+                <label for="{{ reply_form }}-comment">{{ 'PM.reply'|trans }}</label>
+                <textarea id="{{ reply_form }}-comment" name="comment" rows="3" maxlength="500" required></textarea>
+                <button type="submit">{{ 'PM.send'|trans }}</button>
+            </form>
+        {% endif %}
+    </article>
+{% endblock %}

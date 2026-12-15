@@ -35,6 +35,8 @@ final class ReportListController extends AbstractFrontendModuleController
 
     protected function getResponse(FragmentTemplate $template, ModuleModel $model, Request $request): Response
     {
+        $template->set('include_css', (bool) $model->pm_includeCss);
+
         // Status, die dieses Modul überhaupt zeigt (Einstellung im Modul)
         $allowedStatuses = array_values(array_intersect(
             StringUtil::deserialize($model->pm_statuses, true) ?: ReportStatus::values(true),

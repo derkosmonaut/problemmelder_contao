@@ -38,6 +38,8 @@ final class ReportReaderController extends AbstractFrontendModuleController
 
     protected function getResponse(FragmentTemplate $template, ModuleModel $model, Request $request): Response
     {
+        $template->set('include_css', (bool) $model->pm_includeCss);
+
         $this->initializeContaoFramework();
 
         // Input::get() markiert den Parameter als verwendet – sonst antwortet Contao mit 404

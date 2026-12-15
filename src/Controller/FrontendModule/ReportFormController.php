@@ -46,6 +46,8 @@ final class ReportFormController extends AbstractFrontendModuleController
 
     protected function getResponse(FragmentTemplate $template, ModuleModel $model, Request $request): Response
     {
+        $template->set('include_css', (bool) $model->pm_includeCss);
+
         $member = $this->access->getMember();
         $formId = 'pm_form_'.$model->id;
 

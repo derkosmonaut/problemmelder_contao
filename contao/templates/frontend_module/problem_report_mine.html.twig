@@ -2,6 +2,8 @@
 {% trans_default_domain 'contao_default' %}
 
 {% block content %}
+    {% include '@Contao/problemmelder/_assets.html.twig' %}
+
     {% if items is empty %}
         <p class="pm-empty">{{ 'PM.empty'|trans }}</p>
     {% else %}

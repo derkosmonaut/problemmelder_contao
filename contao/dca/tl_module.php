@@ -17,29 +17,29 @@ $dca['palettes'][ReportFormController::TYPE] = '{title_legend},name,headline,typ
     .'{pm_form_legend},pm_locationMode,pm_geolocation,pm_useCategories,pm_maxImages,pm_imageSize,pm_defaultVisibility;'
     .'{pm_guest_legend},pm_allowGuests,pm_useAltcha,pm_privacyPage;'
     .'{redirect_legend},jumpTo;'
-    .'{template_legend:hide},customTpl;{protected_legend:hide},protected;{expert_legend:hide},cssID';
+    .'{template_legend:hide},customTpl,pm_includeCss;{protected_legend:hide},protected;{expert_legend:hide},cssID';
 
 $dca['palettes'][ReportListController::TYPE] = '{title_legend},name,headline,type;'
     .'{pm_list_legend},pm_statuses,pm_showAssignee,perPage;'
     .'{pm_roles_legend},pm_adminGroups;'
     .'{redirect_legend},jumpTo;'
-    .'{template_legend:hide},customTpl;{protected_legend:hide},protected;{expert_legend:hide},cssID';
+    .'{template_legend:hide},customTpl,pm_includeCss;{protected_legend:hide},protected;{expert_legend:hide},cssID';
 
 $dca['palettes'][ReportReaderController::TYPE] = '{title_legend},name,headline,type;'
     .'{pm_list_legend},pm_showAssignee,pm_allowReporterComments;'
     .'{pm_roles_legend},pm_adminGroups,pm_editorGroups,pm_assigneeGroups;'
-    .'{template_legend:hide},customTpl;{protected_legend:hide},protected;{expert_legend:hide},cssID';
+    .'{template_legend:hide},customTpl,pm_includeCss;{protected_legend:hide},protected;{expert_legend:hide},cssID';
 
 $dca['palettes'][ReportAdminController::TYPE] = '{title_legend},name,headline,type;'
     .'{pm_roles_legend},pm_adminGroups,pm_editorGroups,pm_assigneeGroups;'
     .'{pm_list_legend},perPage;'
     .'{redirect_legend},jumpTo;'
-    .'{template_legend:hide},customTpl;{protected_legend:hide},protected;{expert_legend:hide},cssID';
+    .'{template_legend:hide},customTpl,pm_includeCss;{protected_legend:hide},protected;{expert_legend:hide},cssID';
 
 $dca['palettes'][MyReportsController::TYPE] = '{title_legend},name,headline,type;'
     .'{pm_list_legend},pm_showAssignee;'
     .'{redirect_legend},jumpTo;'
-    .'{template_legend:hide},customTpl;{protected_legend:hide},protected;{expert_legend:hide},cssID';
+    .'{template_legend:hide},customTpl,pm_includeCss;{protected_legend:hide},protected;{expert_legend:hide},cssID';
 
 // Felder
 $memberGroups = [
@@ -132,4 +132,10 @@ $dca['fields']['pm_allowReporterComments'] = [
     'inputType' => 'checkbox',
     'eval' => ['tl_class' => 'w50 m12'],
     'sql' => ['type' => 'boolean', 'default' => false],
+];
+
+$dca['fields']['pm_includeCss'] = [
+    'inputType' => 'checkbox',
+    'eval' => ['tl_class' => 'w50 m12'],
+    'sql' => ['type' => 'boolean', 'default' => true],
 ];

@@ -23,3 +23,4 @@ $GLOBALS['TL_LANG']['tl_module']['pm_allowReporterComments'] = ['Rückfragen des
 $GLOBALS['TL_LANG']['tl_module']['pm_adminGroups'] = ['Admin-Gruppen', 'Sehen alle Meldungen, weisen zu, setzen die Sichtbarkeit.'];
 $GLOBALS['TL_LANG']['tl_module']['pm_editorGroups'] = ['Bearbeiter-Gruppen', 'Sehen und bearbeiten die ihnen zugewiesenen Meldungen.'];
 $GLOBALS['TL_LANG']['tl_module']['pm_assigneeGroups'] = ['Zuweisbare Gruppen', 'Mitglieder dieser Gruppen erscheinen in der Auswahl „Zuständig“.'];
+$GLOBALS['TL_LANG']['tl_module']['pm_includeCss'] = ['Standard-CSS einbinden', 'Bindet bundles/problemmelder/problemmelder.css ein. Deaktivieren, wenn das Theme die Styles selbst mitbringt (SCSS liegt unter vendor/derkosmonaut/problemmelder-contao/scss).'];

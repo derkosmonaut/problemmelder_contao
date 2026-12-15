@@ -46,6 +46,36 @@ Die **Rollen-Gruppen in Detailansicht und Verwaltung gleich einstellen.**
 - **Datenschutz-Cron (täglich):** unbestätigte Meldungen nach 24 h löschen; bei erledigten/abgelehnten
   Meldungen nach 180 Tagen Fotos und Gast-E-Mail entfernen.
 
+## Styles
+
+Jedes Modul hat die Option **„Standard-CSS einbinden“** (aktiv). Sie lädt `bundles/problemmelder/problemmelder.css`.
+Alle Selektoren stehen in `:where()` (Spezifität 0) – Regeln im eigenen Theme gewinnen immer.
+
+**Nur Farben/Abstände anpassen (ohne SCSS):** im Theme-CSS die Custom Properties setzen:
+
+```css
+:root {
+    --pm-color-accent: #8b1e3f;
+    --pm-radius: 0;
+    --pm-status-done: #2e7d32;
+}
+```
+
+Standardmäßig wird `--color-accent`, `--color-text` und `--font-primary` des Themes übernommen, falls vorhanden.
+
+**Im eigenen SCSS-Theme mitkompilieren:** Option „Standard-CSS einbinden“ abschalten und
+
+```scss
+@use '../../vendor/derkosmonaut/problemmelder-contao/scss/problemmelder' with (
+    $pm-color-accent: #8b1e3f,
+    $pm-radius: 0,
+    $pm-status-colors: (new: #8b1e3f, assigned: #0e7490, in_progress: #b54708, waiting: #8a6d00, done: #1a7f37, rejected: #6b7280)
+);
+```
+
+Alle Variablen stehen in `scss/_variables.scss`. Nach Änderungen am Bundle-SCSS das CSS neu bauen:
+`npx sass --no-source-map --style=compressed scss/problemmelder.scss public/problemmelder.css`
+
 ## Konfiguration (optional, `config/config.yaml`)
 
 ```yaml
@@ -62,6 +92,8 @@ contao/dca/                       tl_problem_report, _entry, _category, tl_modul
 contao/languages/de/              alle Texte (Frontend: default.php → PM.*)
 contao/templates/                 Twig-Templates (überschreibbar im Theme)
 public/problemmelder.js           Foto-Verkleinerung + Geolocation
+public/problemmelder.css          fertiges Standard-CSS (aus scss/ gebaut)
+scss/                             SCSS mit überschreibbaren Variablen
 src/Controller/FrontendModule/    5 Frontend-Module
 src/Controller/ImageController    geschützte Bildauslieferung
 src/Service/                      ImageProcessor, ReportWorkflow, ReportEditHandler, ReportPresenter
@@ -77,5 +109,4 @@ src/Cron/CleanupCron              Datenschutz-Aufräumen
 - [ ] QR-Codes mit signierten Orts-Links
 - [ ] Duplikate zusammenführen (`EntryType::Merge` ist vorbereitet)
 - [ ] Import der Altdaten (Console-Befehl)
-- [ ] Basis-CSS
 - [ ] Englische Sprachdateien

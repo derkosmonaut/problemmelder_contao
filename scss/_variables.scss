@@ -1,0 +1,59 @@
+// ---------------------------------------------------------------------------
+// Problemmelder – Variablen
+//
+// Alle Werte sind !default und lassen sich auf zwei Wegen überschreiben:
+//
+// 1. Im eigenen SCSS-Theme beim Einbinden:
+//      @use '../../vendor/derkosmonaut/problemmelder-contao/scss/problemmelder' with (
+//          $pm-color-accent: #8b1e3f,
+//          $pm-radius: 0
+//      );
+//
+// 2. Ohne SCSS, nur mit CSS (z. B. wenn das fertige CSS eingebunden ist):
+//      :root { --pm-color-accent: #8b1e3f; --pm-radius: 0; }
+//
+// Standardmäßig wird auf vorhandene Theme-Variablen zurückgegriffen
+// (--color-accent, --color-text, --font-primary), sonst auf neutrale Werte.
+// ---------------------------------------------------------------------------
+
+// Farben
+$pm-color-accent: var(--color-accent, #1a5fb4) !default;
+$pm-color-accent-contrast: #fff !default;
+$pm-color-text: var(--color-text, #1f2328) !default;
+$pm-color-muted: #5f6b7a !default;
+$pm-color-border: #c9d1d9 !default;
+$pm-color-surface: #f6f8fa !default;
+$pm-color-background: #fff !default;
+$pm-color-error: #b42318 !default;
+$pm-color-success: #1a7f37 !default;
+$pm-color-internal: #6e40c9 !default;
+
+// Statusfarben (Badges, Rand der Listeneinträge)
+$pm-status-colors: (
+    new: #1a5fb4,
+    assigned: #0e7490,
+    in_progress: #b54708,
+    waiting: #8a6d00,
+    done: #1a7f37,
+    rejected: #6b7280,
+) !default;
+
+// Typo
+$pm-font-family: var(--font-primary, inherit) !default;
+$pm-font-size-small: 0.875em !default;
+
+// Abstände und Formen
+$pm-space: 1rem !default;
+$pm-space-small: 0.5rem !default;
+$pm-radius: 0.375rem !default;
+$pm-border-width: 1px !default;
+$pm-focus-outline: 3px solid $pm-color-accent !default;
+$pm-focus-offset: 2px !default;
+
+// Fotos
+$pm-preview-size: 5rem !default;
+$pm-detail-image-size: 12rem !default;
+
+// Fertiges CSS für :root ausgeben? (false, wenn das eigene Theme die
+// --pm-* Custom Properties selbst setzt)
+$pm-output-root: true !default;

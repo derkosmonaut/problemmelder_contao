@@ -2,6 +2,8 @@
 {% trans_default_domain 'contao_default' %}
 
 {% block content %}
+    {% include '@Contao/problemmelder/_assets.html.twig' %}
+
     <article class="pm-detail pm-detail--{{ report.status }}">
         <header>
             <h2>{{ report.title }}</h2>

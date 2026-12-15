@@ -1,0 +1,6 @@
+{# Standard-CSS (abschaltbar im Modul: „Standard-CSS einbinden“) #}
+{% if include_css|default(false) %}
+    {% add 'problemmelder_css' to stylesheets %}
+        <link rel="stylesheet" href="{{ asset('problemmelder.css', 'problemmelder') }}">
+    {% endadd %}
+{% endif %}

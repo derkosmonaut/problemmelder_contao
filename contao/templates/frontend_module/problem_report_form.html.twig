@@ -8,6 +8,8 @@
 {% endmacro %}
 
 {% block content %}
+    {% include '@Contao/problemmelder/_assets.html.twig' %}
+
     {% import _self as m %}
 
     {% if state == 'login_required' %}

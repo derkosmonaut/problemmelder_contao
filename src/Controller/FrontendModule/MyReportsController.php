@@ -31,6 +31,8 @@ final class MyReportsController extends AbstractFrontendModuleController
 
     protected function getResponse(FragmentTemplate $template, ModuleModel $model, Request $request): Response
     {
+        $template->set('include_css', (bool) $model->pm_includeCss);
+
         $memberId = $this->access->getMemberId();
 
         if ($memberId < 1) {

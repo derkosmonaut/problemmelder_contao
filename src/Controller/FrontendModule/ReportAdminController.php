@@ -39,6 +39,8 @@ final class ReportAdminController extends AbstractFrontendModuleController
 
     protected function getResponse(FragmentTemplate $template, ModuleModel $model, Request $request): Response
     {
+        $template->set('include_css', (bool) $model->pm_includeCss);
+
         if (!$this->access->isEditor($model)) {
             // Nicht berechtigt: Modul gar nicht ausgeben
             return new Response('');

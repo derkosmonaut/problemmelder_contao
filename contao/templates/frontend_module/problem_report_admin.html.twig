@@ -2,6 +2,8 @@
 {% trans_default_domain 'contao_default' %}
 
 {% block content %}
+    {% include '@Contao/problemmelder/_assets.html.twig' %}
+
     <form method="get" class="pm-filter">
         <label for="pm-admin-status">{{ 'PM.statusLabel'|trans }}</label>
         <select id="pm-admin-status" name="status">

@@ -29,6 +29,12 @@
         return new File([blob], name, { type: 'image/jpeg', lastModified: Date.now() });
     };
 
+    /**
+     * Fotos sammeln: Jede Auswahl bzw. jede Kameraaufnahme wird zu den bisherigen
+     * Fotos HINZUGEFÜGT (Browser ersetzen sonst die vorherige Auswahl).
+     * Die gesammelten, verkleinerten Dateien werden wieder ins <input> geschrieben,
+     * damit das Formular ganz normal abgeschickt wird.
+     */
     const initImages = (form) => {
         const input = form.querySelector('[data-pm-images]');
 
@@ -41,50 +47,181 @@
         const submit = form.querySelector('[data-pm-submit]');
         const maxImages = parseInt(form.dataset.maxImages, 10) || 0;
         const maxSize = parseInt(form.dataset.imageSize, 10) || 1600;
+        const selected = [];
         let busy = false;
 
+        const sync = () => {
+            const transfer = new DataTransfer();
+            selected.forEach((file) => transfer.items.add(file));
+            input.files = transfer.files;
+            input.disabled = selected.length >= maxImages;
+        };
+
+        const render = () => {
+            preview.replaceChildren();
+
+            selected.forEach((file, index) => {
+                const figure = document.createElement('figure');
+                const img = document.createElement('img');
+                const remove = document.createElement('button');
+
+                img.src = URL.createObjectURL(file);
+                img.alt = '';
+                img.onload = () => URL.revokeObjectURL(img.src);
+
+                remove.type = 'button';
+                remove.className = 'pm-images__remove';
+                remove.textContent = '×';
+                remove.setAttribute('aria-label', form.dataset.txtRemoveImage || 'Entfernen');
+                remove.addEventListener('click', () => {
+                    selected.splice(index, 1);
+                    sync();
+                    render();
+                });
+
+                figure.append(img, remove);
+                preview.append(figure);
+            });
+        };
+
         input.addEventListener('change', async () => {
-            if (busy || input.files.length === 0) {
+            if (busy) {
+                return;
+            }
+
+            // Abbrechen des Dialogs leert in manchen Browsern das Feld → Auswahl wiederherstellen
+            if (input.files.length === 0) {
+                sync();
                 return;
             }
 
             let files = Array.from(input.files);
+            const free = maxImages - selected.length;
 
-            if (files.length > maxImages) {
+            status.textContent = form.dataset.txtProcessing;
+
+            if (files.length > free) {
+                files = files.slice(0, Math.max(0, free));
                 status.textContent = form.dataset.txtTooMany;
-                files = files.slice(0, maxImages);
-            } else {
-                status.textContent = form.dataset.txtProcessing;
             }
 
             busy = true;
             submit.disabled = true;
-            preview.replaceChildren();
-
-            const transfer = new DataTransfer();
 
             for (const file of files) {
-                let result = file;
-
                 try {
-                    result = await shrinkImage(file, maxSize);
+                    selected.push(await shrinkImage(file, maxSize));
                 } catch (e) {
-                    // z. B. HEIC in Browsern, die es nicht dekodieren können → Original schicken, Server prüft
+                    // z. B. HEIC in Browsern, die es nicht dekodieren können → Original, Server prüft
+                    selected.push(file);
                 }
-
-                transfer.items.add(result);
-
-                const img = document.createElement('img');
-                img.src = URL.createObjectURL(result);
-                img.alt = '';
-                img.onload = () => URL.revokeObjectURL(img.src);
-                preview.append(img);
             }
 
-            input.files = transfer.files;
-            status.textContent = '';
+            sync();
+            render();
+
+            if (status.textContent === form.dataset.txtProcessing) {
+                status.textContent = '';
+            }
+
             submit.disabled = false;
             busy = false;
+        });
+
+        // Deaktiviertes Feld würde nicht mitgeschickt → vor dem Absenden wieder aktivieren
+        form.addEventListener('submit', () => {
+            input.disabled = false;
+        });
+    };
+
+    /**
+     * Filter in Liste/Verwaltung: beim Ändern sofort per fetch laden und nur den
+     * Ergebnisbereich austauschen. Ohne JavaScript funktioniert der Button.
+     */
+    const initFilter = (filter) => {
+        const id = filter.dataset.pmFilter;
+        const results = () => document.querySelector(`[data-pm-results="${id}"]`);
+        const button = filter.querySelector('.pm-filter__submit');
+        let controller = null;
+
+        if (!results() || !window.fetch) {
+            return;
+        }
+
+        if (button) {
+            button.hidden = true;
+        }
+
+        const load = async (url, push = true) => {
+            controller?.abort();
+            controller = new AbortController();
+            results().setAttribute('aria-busy', 'true');
+
+            try {
+                const response = await fetch(url, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin',
+                    signal: controller.signal,
+                });
+                const html = await response.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const fresh = doc.querySelector(`[data-pm-results="${id}"]`);
+
+                if (!fresh) {
+                    window.location.href = url;
+                    return;
+                }
+
+                results().replaceWith(fresh);
+
+                if (push) {
+                    history.pushState({ pmFilter: id }, '', url);
+                }
+            } catch (e) {
+                if (e.name !== 'AbortError') {
+                    window.location.href = url;
+                }
+            } finally {
+                results()?.removeAttribute('aria-busy');
+            }
+        };
+
+        const urlFromForm = () => {
+            const params = new URLSearchParams(new FormData(filter));
+
+            // leere Filter nicht in die URL schreiben
+            [...params.keys()].forEach((key) => { if (params.get(key) === '') params.delete(key); });
+
+            const query = params.toString();
+
+            return window.location.pathname + (query ? `?${query}` : '');
+        };
+
+        filter.addEventListener('change', () => load(urlFromForm()));
+        filter.addEventListener('submit', (event) => {
+            event.preventDefault();
+            load(urlFromForm());
+        });
+
+        // Blättern ebenfalls per fetch
+        document.addEventListener('click', (event) => {
+            const link = event.target.closest(`[data-pm-results="${id}"] .pm-pagination a`);
+
+            if (link) {
+                event.preventDefault();
+                load(link.href);
+            }
+        });
+
+        // Zurück-Button des Browsers
+        window.addEventListener('popstate', () => {
+            const params = new URLSearchParams(window.location.search);
+
+            filter.querySelectorAll('select').forEach((select) => {
+                select.value = params.get(select.name) ?? '';
+            });
+
+            load(window.location.href, false);
         });
     };
 
@@ -152,6 +289,8 @@
             initImages(form);
             initGeo(form);
         });
+
+        document.querySelectorAll('[data-pm-filter]').forEach(initFilter);
     };
 
     if (document.readyState === 'loading') {

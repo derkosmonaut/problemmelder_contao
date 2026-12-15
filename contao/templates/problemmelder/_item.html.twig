@@ -1,7 +1,10 @@
 {# Eine Meldung in Listen #}
 {% trans_default_domain 'contao_default' %}
 
-<article class="pm-item pm-item--{{ item.status }}">
+<article class="pm-item pm-item--{{ item.status }}{% if item.thumb %} has-thumb{% endif %}">
+    {% if item.thumb %}
+        <img class="pm-item__thumb" src="{{ item.thumb }}" alt="" loading="lazy" width="80" height="80">
+    {% endif %}
     <header class="pm-item__header">
         <h3 class="pm-item__title">
             {% if item.url %}<a href="{{ item.url }}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}

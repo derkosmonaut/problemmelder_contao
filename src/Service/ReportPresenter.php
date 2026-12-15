@@ -11,8 +11,6 @@ use Contao\UserModel;
 use Derkosmonaut\ProblemmelderBundle\Model\ProblemCategoryModel;
 use Derkosmonaut\ProblemmelderBundle\Model\ProblemReportEntryModel;
 use Derkosmonaut\ProblemmelderBundle\Model\ProblemReportModel;
-use Symfony\Component\HttpFoundation\UriSigner;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * Bereitet Meldungen und Verlauf als einfache Arrays für die Twig-Templates auf.
@@ -24,8 +22,7 @@ final class ReportPresenter
     private array $memberNames = [];
 
     public function __construct(
-        private readonly UrlGeneratorInterface $router,
-        private readonly UriSigner $uriSigner,
+        private readonly ImageUrlSigner $imageUrlSigner,
     ) {
     }
 
@@ -37,6 +34,7 @@ final class ReportPresenter
     public function present(ProblemReportModel $report, array $options = []): array
     {
         $category = $report->category ? ProblemCategoryModel::findById((int) $report->category) : null;
+        $images = ($options['showImages'] ?? false) ? $this->getImageUrls($report->images) : [];
 
         return [
             'id' => (int) $report->id,
@@ -55,7 +53,8 @@ final class ReportPresenter
             'assignee' => ($options['showAssignee'] ?? false) ? $this->getMemberName((int) $report->assignee) : null,
             'reporter' => ($options['showReporter'] ?? false) ? $this->getReporterName($report) : null,
             'reporter_email' => ($options['showReporter'] ?? false) ? $report->reporter_email : null,
-            'images' => ($options['showImages'] ?? false) ? $this->getImageUrls($report->images) : [],
+            'images' => $images,
+            'thumb' => $images[0] ?? null,
             'image_count' => \count(StringUtil::deserialize($report->images, true)),
             'url' => $options['detailUrl'] ?? null,
         ];
@@ -139,8 +138,7 @@ final class ReportPresenter
                 continue;
             }
 
-            $url = $this->router->generate('problemmelder_image', ['uuid' => StringUtil::binToUuid($file->uuid)], UrlGeneratorInterface::ABSOLUTE_URL);
-            $urls[] = $this->uriSigner->sign($url, new \DateTimeImmutable('+6 hours'));
+            $urls[] = $this->imageUrlSigner->generate(StringUtil::binToUuid($file->uuid));
         }
 
         return $urls;

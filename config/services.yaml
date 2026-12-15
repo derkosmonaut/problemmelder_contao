@@ -35,9 +35,7 @@ services:
 
     Derkosmonaut\ProblemmelderBundle\Controller\ImageController:
         public: true
-        arguments:
-            $uriSigner: '@uri_signer'
 
-    Derkosmonaut\ProblemmelderBundle\Service\ReportPresenter:
+    Derkosmonaut\ProblemmelderBundle\Service\ImageUrlSigner:
         arguments:
-            $uriSigner: '@uri_signer'
+            $secret: '%kernel.secret%'

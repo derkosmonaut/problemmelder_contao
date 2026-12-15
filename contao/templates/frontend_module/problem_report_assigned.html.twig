@@ -1,0 +1,40 @@
+{% extends '@Contao/frontend_module/_base.html.twig' %}
+{% trans_default_domain 'contao_default' %}
+
+{% block content %}
+    {% include '@Contao/problemmelder/_assets.html.twig' %}
+
+    <div class="pm-alert{% if total > 0 %} pm-alert--active{% endif %}" role="status">
+        <p class="pm-alert__summary">
+            {% if total == 0 %}
+                {{ 'PM.assignedNone'|trans }}
+            {% elseif total == 1 %}
+                {{ 'PM.assignedOne'|trans }}
+            {% else %}
+                {{ 'PM.assignedMany'|trans([total]) }}
+            {% endif %}
+        </p>
+
+        {% if items is not empty %}
+            <ul class="pm-alert__list">
+                {% for item in items %}
+                    <li class="pm-alert__item pm-item--{{ item.status }}">
+                        {% if item.url %}<a href="{{ item.url }}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}
+                        <span class="pm-badge pm-badge--{{ item.status }}">{{ ('PM.status.' ~ item.status)|trans }}</span>
+                        <span class="pm-alert__meta">
+                            {{ item.reported_at|date(contao.date_format) }}{% if item.location %} · {{ item.location }}{% endif %}
+                        </span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if admin_url and total > 0 %}
+            <p class="pm-alert__more">
+                <a href="{{ admin_url }}">
+                    {% if more > 0 %}{{ 'PM.assignedMore'|trans([more]) }}{% else %}{{ 'PM.assignedAll'|trans }}{% endif %}
+                </a>
+            </p>
+        {% endif %}
+    </div>
+{% endblock %}

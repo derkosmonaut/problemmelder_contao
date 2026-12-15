@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Derkosmonaut\ProblemmelderBundle\Controller\FrontendModule\AssignedToMeController;
 use Derkosmonaut\ProblemmelderBundle\Controller\FrontendModule\MyReportsController;
 use Derkosmonaut\ProblemmelderBundle\Controller\FrontendModule\ReportAdminController;
 use Derkosmonaut\ProblemmelderBundle\Controller\FrontendModule\ReportFormController;
@@ -39,6 +40,11 @@ $dca['palettes'][ReportAdminController::TYPE] = '{title_legend},name,headline,ty
 $dca['palettes'][MyReportsController::TYPE] = '{title_legend},name,headline,type;'
     .'{pm_list_legend},pm_showAssignee;'
     .'{redirect_legend},jumpTo;'
+    .'{template_legend:hide},customTpl,pm_includeCss;{protected_legend:hide},protected;{expert_legend:hide},cssID';
+
+$dca['palettes'][AssignedToMeController::TYPE] = '{title_legend},name,headline,type;'
+    .'{pm_list_legend},perPage,pm_hideEmpty;'
+    .'{redirect_legend},jumpTo,pm_adminPage;'
     .'{template_legend:hide},customTpl,pm_includeCss;{protected_legend:hide},protected;{expert_legend:hide},cssID';
 
 // Felder
@@ -138,4 +144,18 @@ $dca['fields']['pm_includeCss'] = [
     'inputType' => 'checkbox',
     'eval' => ['tl_class' => 'w50 m12'],
     'sql' => ['type' => 'boolean', 'default' => true],
+];
+
+$dca['fields']['pm_hideEmpty'] = [
+    'inputType' => 'checkbox',
+    'eval' => ['tl_class' => 'w50 m12'],
+    'sql' => ['type' => 'boolean', 'default' => false],
+];
+
+$dca['fields']['pm_adminPage'] = [
+    'inputType' => 'pageTree',
+    'foreignKey' => 'tl_page.title',
+    'eval' => ['fieldType' => 'radio', 'tl_class' => 'clr'],
+    'sql' => ['type' => 'integer', 'unsigned' => true, 'default' => 0],
+    'relation' => ['type' => 'hasOne', 'load' => 'lazy'],
 ];

@@ -114,3 +114,15 @@ $GLOBALS['TL_LANG']['PM']['reply'] = 'Rückfrage oder Ergänzung';
 $GLOBALS['TL_LANG']['PM']['send'] = 'Senden';
 $GLOBALS['TL_LANG']['PM']['prev'] = 'Zurück';
 $GLOBALS['TL_LANG']['PM']['next'] = 'Weiter';
+
+// Dashboard „Mir zugewiesen“
+$GLOBALS['TL_LANG']['PM']['assignedNone'] = 'Dir sind aktuell keine offenen Meldungen zugewiesen.';
+$GLOBALS['TL_LANG']['PM']['assignedOne'] = 'Dir ist 1 offene Meldung zugewiesen.';
+$GLOBALS['TL_LANG']['PM']['assignedMany'] = 'Dir sind %s offene Meldungen zugewiesen.';
+$GLOBALS['TL_LANG']['PM']['assignedMore'] = 'und %s weitere anzeigen';
+$GLOBALS['TL_LANG']['PM']['assignedAll'] = 'Alle anzeigen';
+
+// Fotos
+$GLOBALS['TL_LANG']['PM']['removeImage'] = 'Foto entfernen';
+$GLOBALS['TL_LANG']['PM']['addImage'] = 'Foto hinzufügen';
+$GLOBALS['TL_LANG']['PM']['loading'] = 'Wird geladen …';

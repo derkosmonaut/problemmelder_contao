@@ -40,8 +40,15 @@ final class ReportReaderController extends AbstractFrontendModuleController
     {
         $this->initializeContaoFramework();
 
-        $id = (int) $this->getContaoAdapter(Input::class)->get('auto_item', false, true);
-        $report = $id ? ProblemReportModel::findById($id) : null;
+        // Input::get() markiert den Parameter als verwendet – sonst antwortet Contao mit 404
+        $id = (int) $this->getContaoAdapter(Input::class)->get('auto_item');
+
+        // Seite ohne ID aufgerufen (z. B. Vorschau): einfach nichts ausgeben
+        if ($id < 1) {
+            return new Response('');
+        }
+
+        $report = ProblemReportModel::findById($id);
 
         if (null === $report || !$this->access->canView($report, $model)) {
             throw new PageNotFoundException('Problem report not found or not visible.');

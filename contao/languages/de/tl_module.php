@@ -24,3 +24,5 @@ $GLOBALS['TL_LANG']['tl_module']['pm_adminGroups'] = ['Admin-Gruppen', 'Sehen al
 $GLOBALS['TL_LANG']['tl_module']['pm_editorGroups'] = ['Bearbeiter-Gruppen', 'Sehen und bearbeiten die ihnen zugewiesenen Meldungen.'];
 $GLOBALS['TL_LANG']['tl_module']['pm_assigneeGroups'] = ['Zuweisbare Gruppen', 'Mitglieder dieser Gruppen erscheinen in der Auswahl „Zuständig“.'];
 $GLOBALS['TL_LANG']['tl_module']['pm_includeCss'] = ['Standard-CSS einbinden', 'Bindet bundles/problemmelder/problemmelder.css ein. Deaktivieren, wenn das Theme die Styles selbst mitbringt (SCSS liegt unter vendor/derkosmonaut/problemmelder-contao/scss).'];
+$GLOBALS['TL_LANG']['tl_module']['pm_hideEmpty'] = ['Ausblenden, wenn nichts zugewiesen ist', 'Ohne offene Aufgaben wird das Modul gar nicht ausgegeben.'];
+$GLOBALS['TL_LANG']['tl_module']['pm_adminPage'] = ['Seite der Verwaltung', 'Link „Alle anzeigen“ führt zur Seite mit dem Modul „Problemmelder – Verwaltung“ (gefiltert auf „mir zugewiesen“).'];

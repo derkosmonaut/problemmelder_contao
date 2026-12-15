@@ -162,12 +162,39 @@ $border: var(--pm-border-width) solid var(--pm-color-border);
     gap: var(--pm-space-small);
     margin-top: var(--pm-space-small);
 
+    :where(figure) {
+        position: relative;
+        margin: 0;
+    }
+
     :where(img) {
+        display: block;
         width: var(--pm-preview-size);
         height: var(--pm-preview-size);
         object-fit: cover;
         border-radius: var(--pm-radius);
     }
+}
+
+:where(.pm-form) :where(.pm-images__remove) {
+    position: absolute;
+    top: -0.5rem;
+    right: -0.5rem;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    font-size: 1.25rem;
+    line-height: 1;
+    color: var(--pm-color-accent-contrast);
+    background: var(--pm-color-error);
+    border: 2px solid var(--pm-color-background);
+    border-radius: 50%;
+}
+
+:where(.pm-form) :where(input[type='file']:disabled) {
+    opacity: 0.5;
 }
 
 // Meldungen (Erfolg/Fehler)
@@ -229,6 +256,31 @@ $border: var(--pm-border-width) solid var(--pm-color-border);
     :where(.pm-item--#{$status}, .pm-badge--#{$status}, .pm-detail--#{$status}) {
         --pm-status-color: var(--pm-status-#{$status});
     }
+}
+
+:where(.pm-item.has-thumb) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 var(--pm-space);
+
+    > :where(:not(.pm-item__thumb)) {
+        grid-column: 2;
+    }
+}
+
+:where(.pm-item__thumb) {
+    grid-row: 1 / span 2;
+    width: var(--pm-preview-size);
+    height: var(--pm-preview-size);
+    object-fit: cover;
+    border-radius: var(--pm-radius);
+}
+
+// Während der Filter per AJAX lädt
+:where(.pm-results[aria-busy='true']) {
+    pointer-events: none;
+    opacity: 0.5;
+    transition: opacity 0.2s;
 }
 
 :where(.pm-item__header) {
@@ -425,4 +477,50 @@ $border: var(--pm-border-width) solid var(--pm-color-border);
 
 :where(.pm-timeline__author) {
     color: var(--pm-color-muted);
+}
+
+// ---------------------------------------------------------------------------
+// Dashboard: Mir zugewiesen
+// ---------------------------------------------------------------------------
+
+:where(.pm-alert) {
+    padding: var(--pm-space);
+    background: var(--pm-color-surface);
+    border-left: 4px solid var(--pm-color-success);
+    border-radius: var(--pm-radius);
+}
+
+:where(.pm-alert--active) {
+    border-left-color: var(--pm-color-accent);
+}
+
+:where(.pm-alert__summary) {
+    margin: 0;
+    font-weight: 600;
+}
+
+:where(.pm-alert__list) {
+    display: grid;
+    gap: var(--pm-space-small);
+    padding: 0;
+    margin: var(--pm-space-small) 0 0;
+    list-style: none;
+}
+
+:where(.pm-alert__item) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--pm-space-small) / 2) var(--pm-space-small);
+    align-items: baseline;
+}
+
+:where(.pm-alert__meta) {
+    flex-basis: 100%;
+    font-size: var(--pm-font-size-small);
+    color: var(--pm-color-muted);
+}
+
+:where(.pm-alert__more) {
+    margin: var(--pm-space-small) 0 0;
+    font-size: var(--pm-font-size-small);
 }

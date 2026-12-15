@@ -4,9 +4,9 @@
 {% block content %}
     {% include '@Contao/problemmelder/_assets.html.twig' %}
 
-    <form method="get" class="pm-filter">
-        <label for="pm-filter-status">{{ 'PM.statusLabel'|trans }}</label>
-        <select id="pm-filter-status" name="status">
+    <form method="get" class="pm-filter" data-pm-filter="{{ module_id }}">
+        <label for="pm-filter-status-{{ module_id }}">{{ 'PM.statusLabel'|trans }}</label>
+        <select id="pm-filter-status-{{ module_id }}" name="status">
             <option value="">{{ 'PM.allStatusesIncl'|trans }}</option>
             {% for status in statuses %}
                 <option value="{{ status }}"{% if active.status == status %} selected{% endif %}>{{ ('PM.status.' ~ status)|trans }}</option>
@@ -14,8 +14,8 @@
         </select>
 
         {% if categories is not empty %}
-            <label for="pm-filter-category">{{ 'PM.category'|trans }}</label>
-            <select id="pm-filter-category" name="category">
+            <label for="pm-filter-category-{{ module_id }}">{{ 'PM.category'|trans }}</label>
+            <select id="pm-filter-category-{{ module_id }}" name="category">
                 <option value="">{{ 'PM.allCategories'|trans }}</option>
                 {% for id, title in categories %}
                     <option value="{{ id }}"{% if active.category == id %} selected{% endif %}>{{ title }}</option>
@@ -23,17 +23,35 @@
             </select>
         {% endif %}
 
-        <button type="submit">{{ 'PM.filter'|trans }}</button>
+        {% if assignees is not empty %}
+            <label for="pm-filter-assignee-{{ module_id }}">{{ 'PM.assignee'|trans }}</label>
+            <select id="pm-filter-assignee-{{ module_id }}" name="assignee">
+                <option value="">{{ 'PM.everyone'|trans }}</option>
+                <option value="none"{% if active.assignee == 'none' %} selected{% endif %}>{{ 'PM.unassigned'|trans }}</option>
+                {% for id, name in assignees %}
+                    <option value="{{ id }}"{% if active.assignee == id ~ '' %} selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </select>
+        {% endif %}
+
+        {# Ohne JavaScript wird per Button gefiltert, mit JavaScript sofort beim Ändern #}
+        <button type="submit" class="pm-filter__submit">{{ 'PM.filter'|trans }}</button>
     </form>
 
-    {% if items is empty %}
-        <p class="pm-empty">{{ 'PM.empty'|trans }}</p>
-    {% else %}
-        <div class="pm-list">
-            {% for item in items %}
-                {% include '@Contao/problemmelder/_item.html.twig' with {item: item} %}
-            {% endfor %}
-        </div>
-        {% include '@Contao/problemmelder/_pagination.html.twig' %}
-    {% endif %}
+    <div class="pm-results" data-pm-results="{{ module_id }}" aria-live="polite">
+        {% if items is empty %}
+            <p class="pm-empty">{{ 'PM.empty'|trans }}</p>
+        {% else %}
+            <div class="pm-list">
+                {% for item in items %}
+                    {% include '@Contao/problemmelder/_item.html.twig' with {item: item} %}
+                {% endfor %}
+            </div>
+            {% include '@Contao/problemmelder/_pagination.html.twig' %}
+        {% endif %}
+    </div>
+
+    {% add 'problemmelder_js' to body %}
+        <script src="{{ asset('problemmelder.js', 'problemmelder') }}" defer></script>
+    {% endadd %}
 {% endblock %}

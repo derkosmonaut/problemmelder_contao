@@ -7,10 +7,10 @@ namespace Derkosmonaut\ProblemmelderBundle\Controller;
 use Contao\CoreBundle\Controller\AbstractController;
 use Contao\FilesModel;
 use Contao\StringUtil;
+use Derkosmonaut\ProblemmelderBundle\Service\ImageUrlSigner;
 use Symfony\Component\Filesystem\Path;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -26,7 +26,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final class ImageController extends AbstractController
 {
     public function __construct(
-        private readonly UriSigner $uriSigner,
+        private readonly ImageUrlSigner $signer,
         private readonly string $projectDir,
         private readonly string $uploadDir,
     ) {
@@ -34,7 +34,7 @@ final class ImageController extends AbstractController
 
     public function __invoke(Request $request, string $uuid): BinaryFileResponse
     {
-        if (!$this->uriSigner->checkRequest($request)) {
+        if (!$this->signer->verify($uuid, $request->query->getInt('e'), (string) $request->query->get('s', ''))) {
             throw new AccessDeniedHttpException('Invalid or expired signature.');
         }
 

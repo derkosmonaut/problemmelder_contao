@@ -87,6 +87,7 @@ final class ReportAdminController extends AbstractFrontendModuleController
             $item = $this->presenter->present($report, [
                 'showAssignee' => true,
                 'showReporter' => true,
+                'showImages' => true,
                 'detailUrl' => $jumpTo ? $this->generateContentUrl($jumpTo, ['parameters' => '/'.$report->id]) : null,
             ]);
             $item['edit_form'] = $this->editHandler->buildForm($report, $model);
@@ -100,6 +101,7 @@ final class ReportAdminController extends AbstractFrontendModuleController
         }
 
         $template->set('items', $items);
+        $template->set('module_id', (int) $model->id);
         $template->set('is_admin', $isAdmin);
         $template->set('statuses', ReportStatus::values(true));
         $template->set('categories', $categories);

@@ -13,3 +13,4 @@ $GLOBALS['TL_LANG']['FMD']['problem_report_list'] = ['Problemmelder – Liste', 
 $GLOBALS['TL_LANG']['FMD']['problem_report_reader'] = ['Problemmelder – Detailansicht', 'Einzelne Meldung mit Verlauf und Bearbeitung'];
 $GLOBALS['TL_LANG']['FMD']['problem_report_admin'] = ['Problemmelder – Verwaltung', 'Arbeitsliste für Admins und Bearbeiter'];
 $GLOBALS['TL_LANG']['FMD']['problem_report_mine'] = ['Problemmelder – Meine Meldungen', 'Eigene Meldungen des angemeldeten Mitglieds'];
+$GLOBALS['TL_LANG']['FMD']['problem_report_assigned'] = ['Problemmelder – Mir zugewiesen', 'Kompakte Hinweis-Box mit den mir zugewiesenen offenen Meldungen (Dashboard)'];

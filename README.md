@@ -30,8 +30,12 @@ Für den ZIP-Upload vorher `"version": "0.1.0"` in die composer.json eintragen (
 | Problemmelder – Detailansicht | eine Meldung mit Verlauf, Bearbeitung | Admin-/Bearbeiter-/zuweisbare Gruppen, Rückfragen des Melders |
 | Problemmelder – Verwaltung | Arbeitsliste, Zuweisen | Admin-/Bearbeiter-/zuweisbare Gruppen, Weiterleitung zur Detailseite |
 | Problemmelder – Meine Meldungen | eigene Meldungen | Weiterleitung zur Detailseite |
+| Problemmelder – Mir zugewiesen | Hinweis-Box fürs Dashboard | Anzahl, ausblenden wenn leer, Detailseite, Seite der Verwaltung |
 
 Die **Rollen-Gruppen in Detailansicht und Verwaltung gleich einstellen.**
+
+Filter in Liste und Verwaltung laden per AJAX sofort beim Ändern (ohne JavaScript per Button).
+Fotos sehen: Admins, Zuständige und der Melder selbst – alle anderen nur bei „Fotos öffentlich zeigen“.
 
 ## Konzept in Kürze
 
@@ -110,3 +114,4 @@ src/Cron/CleanupCron              Datenschutz-Aufräumen
 - [ ] Duplikate zusammenführen (`EntryType::Merge` ist vorbereitet)
 - [ ] Import der Altdaten (Console-Befehl)
 - [ ] Englische Sprachdateien
+- [ ] Kontaktaufnahme/Mail an Zuständige aus dem Dashboard

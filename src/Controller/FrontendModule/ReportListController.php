@@ -15,6 +15,7 @@ use Derkosmonaut\ProblemmelderBundle\Model\ProblemCategoryModel;
 use Derkosmonaut\ProblemmelderBundle\Model\ProblemReportModel;
 use Derkosmonaut\ProblemmelderBundle\Security\AccessChecker;
 use Derkosmonaut\ProblemmelderBundle\Service\ReportPresenter;
+use Doctrine\DBAL\Connection;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -30,6 +31,7 @@ final class ReportListController extends AbstractFrontendModuleController
     public function __construct(
         private readonly AccessChecker $access,
         private readonly ReportPresenter $presenter,
+        private readonly Connection $connection,
     ) {
     }
 
@@ -52,6 +54,15 @@ final class ReportListController extends AbstractFrontendModuleController
             'visibleOrOwn' => $this->access->getMemberId(),
         ];
 
+        // Filter nach Zuständigkeit (nur wenn Zuständigkeit angezeigt wird)
+        $assigneeFilter = $model->pm_showAssignee ? (string) $request->query->get('assignee', '') : '';
+
+        if ('none' === $assigneeFilter) {
+            $filter['unassigned'] = true;
+        } elseif ((int) $assigneeFilter > 0) {
+            $filter['assignee'] = (int) $assigneeFilter;
+        }
+
         $visibilities = $this->access->getVisibleVisibilities($model);
         $perPage = max(1, (int) $model->perPage ?: 20);
         $page = max(1, (int) $request->query->get('page_pm'.$model->id, 1));
@@ -65,6 +76,7 @@ final class ReportListController extends AbstractFrontendModuleController
         foreach ($reports ?? [] as $report) {
             $items[] = $this->presenter->present($report, [
                 'showAssignee' => (bool) $model->pm_showAssignee,
+                'showImages' => (bool) $report->images_public || $this->access->isAdmin($model) || $this->access->isOwnReport($report),
                 'detailUrl' => $jumpTo ? $this->generateContentUrl($jumpTo, ['parameters' => '/'.$report->id]) : null,
             ]);
         }
@@ -76,9 +88,11 @@ final class ReportListController extends AbstractFrontendModuleController
         }
 
         $template->set('items', $items);
+        $template->set('module_id', (int) $model->id);
+        $template->set('assignees', $model->pm_showAssignee ? $this->getAssigneeOptions() : []);
         $template->set('statuses', $allowedStatuses);
         $template->set('categories', $categories);
-        $template->set('active', ['status' => $statusFilter, 'category' => $filter['category']]);
+        $template->set('active', ['status' => $statusFilter, 'category' => $filter['category'], 'assignee' => $assigneeFilter]);
         $template->set('show_assignee', (bool) $model->pm_showAssignee);
         $template->set('pagination', [
             'page' => $page,
@@ -88,5 +102,26 @@ final class ReportListController extends AbstractFrontendModuleController
         ]);
 
         return $template->getResponse();
+    }
+
+    /**
+     * Alle Mitglieder, denen aktuell mindestens eine Meldung zugewiesen ist.
+     *
+     * @return array<int, string>
+     */
+    private function getAssigneeOptions(): array
+    {
+        $options = [];
+        $ids = $this->connection->fetchFirstColumn("SELECT DISTINCT assignee FROM tl_problem_report WHERE assignee>0 AND status!='unconfirmed'");
+
+        foreach ($ids as $id) {
+            if ($name = $this->presenter->getMemberName((int) $id)) {
+                $options[(int) $id] = $name;
+            }
+        }
+
+        asort($options, SORT_NATURAL | SORT_FLAG_CASE);
+
+        return $options;
     }
 }

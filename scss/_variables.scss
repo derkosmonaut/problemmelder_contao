@@ -51,8 +51,11 @@ $pm-focus-outline: 3px solid $pm-color-accent !default;
 $pm-focus-offset: 2px !default;
 
 // Fotos
-$pm-preview-size: 5rem !default;
-$pm-detail-image-size: 12rem !default;
+// Tipp: Wird im Modul eine Bildgröße gewählt und soll sie 1:1 erscheinen,
+// die passende Variable auf „auto“ setzen (z. B. --pm-thumb-size: auto).
+$pm-preview-size: 5rem !default;      // Vorschau im Formular
+$pm-thumb-size: 5rem !default;        // Vorschaubild in Listen
+$pm-detail-image-size: 12rem !default; // Fotos in der Detailansicht
 
 // Fertiges CSS für :root ausgeben? (false, wenn das eigene Theme die
 // --pm-* Custom Properties selbst setzt)

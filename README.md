@@ -26,7 +26,7 @@ Für den ZIP-Upload vorher `"version": "0.1.0"` in die composer.json eintragen (
 | Modul | Zweck | Wichtige Einstellungen |
 |---|---|---|
 | Problemmelder – Formular | Melden | Ortsangabe, GPS, Kategorien, Anzahl Fotos, Gäste erlauben, ALTCHA, Datenschutzseite |
-| Problemmelder – Liste | öffentliche/Mitglieder-Liste | angezeigte Status, Zuständigkeit zeigen, Weiterleitung zur Detailseite |
+| Problemmelder – Liste | öffentliche/Mitglieder-Liste | angezeigte Status, Zuständigkeit zeigen, Anzahl Einträge, Filter ausblenden, Bildgröße, Weiterleitung zur Detailseite |
 | Problemmelder – Detailansicht | eine Meldung mit Verlauf, Bearbeitung | Admin-/Bearbeiter-/zuweisbare Gruppen, Rückfragen des Melders |
 | Problemmelder – Verwaltung | Arbeitsliste, Zuweisen | Admin-/Bearbeiter-/zuweisbare Gruppen, Weiterleitung zur Detailseite |
 | Problemmelder – Meine Meldungen | eigene Meldungen | Weiterleitung zur Detailseite |
@@ -36,6 +36,9 @@ Die **Rollen-Gruppen in Detailansicht und Verwaltung gleich einstellen.**
 
 Filter in Liste und Verwaltung laden per AJAX sofort beim Ändern (ohne JavaScript per Button).
 Fotos sehen: Admins, Zuständige und der Melder selbst – alle anderen nur bei „Fotos öffentlich zeigen“.
+Liste, Detailansicht, Verwaltung und „Meine Meldungen“ haben das Contao-Feld **Bildgröße** (auch Theme-Bildgrößen).
+Die Fotos werden darauf umgerechnet, aber weiterhin nur über die signierte Route ausgeliefert. In der Detailansicht
+verlinkt jedes Foto auf das Original.
 
 ## Konzept in Kürze
 

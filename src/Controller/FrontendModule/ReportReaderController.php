@@ -78,6 +78,7 @@ final class ReportReaderController extends AbstractFrontendModuleController
             'showAssignee' => $isStaff || (bool) $model->pm_showAssignee,
             'showReporter' => $isStaff,
             'showImages' => $isStaff || $isOwn || (bool) $report->images_public,
+            'imageModule' => (int) $model->id,
         ]));
         $template->set('timeline', $this->presenter->presentTimeline($report, $isStaff));
         $template->set('edit_form', $this->editHandler->buildForm($report, $model));

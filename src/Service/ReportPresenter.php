@@ -27,14 +27,14 @@ final class ReportPresenter
     }
 
     /**
-     * @param array{showAssignee?: bool, showReporter?: bool, showImages?: bool, detailUrl?: string|null} $options
+     * @param array{showAssignee?: bool, showReporter?: bool, showImages?: bool, imageModule?: int, detailUrl?: string|null} $options
      *
      * @return array<string, mixed>
      */
     public function present(ProblemReportModel $report, array $options = []): array
     {
         $category = $report->category ? ProblemCategoryModel::findById((int) $report->category) : null;
-        $images = ($options['showImages'] ?? false) ? $this->getImageUrls($report->images) : [];
+        $images = ($options['showImages'] ?? false) ? $this->getImages($report->images, (int) ($options['imageModule'] ?? 0)) : [];
 
         return [
             'id' => (int) $report->id,
@@ -54,7 +54,7 @@ final class ReportPresenter
             'reporter' => ($options['showReporter'] ?? false) ? $this->getReporterName($report) : null,
             'reporter_email' => ($options['showReporter'] ?? false) ? $report->reporter_email : null,
             'images' => $images,
-            'thumb' => $images[0] ?? null,
+            'thumb' => $images[0]['src'] ?? null,
             'image_count' => \count(StringUtil::deserialize($report->images, true)),
             'url' => $options['detailUrl'] ?? null,
         ];
@@ -125,9 +125,9 @@ final class ReportPresenter
      * Fotos liegen im geschützten Ordner und werden über eine signierte,
      * zeitlich begrenzte URL ausgeliefert (siehe ImageController).
      *
-     * @return list<string>
+     * @return list<array{src: string, full: string}> src = in Modul-Bildgröße, full = Original
      */
-    private function getImageUrls(string|null $images): array
+    private function getImages(string|null $images, int $moduleId): array
     {
         $urls = [];
 
@@ -138,7 +138,11 @@ final class ReportPresenter
                 continue;
             }
 
-            $urls[] = $this->imageUrlSigner->generate(StringUtil::binToUuid($file->uuid));
+            $uuid = StringUtil::binToUuid($file->uuid);
+            $urls[] = [
+                'src' => $this->imageUrlSigner->generate($uuid, $moduleId),
+                'full' => $this->imageUrlSigner->generate($uuid),
+            ];
         }
 
         return $urls;

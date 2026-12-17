@@ -35,6 +35,9 @@ services:
 
     Derkosmonaut\ProblemmelderBundle\Controller\ImageController:
         public: true
+        arguments:
+            $imageFactory: '@contao.image.factory'
+            $resizer: '@contao.image.resizer'
 
     Derkosmonaut\ProblemmelderBundle\Service\ImageUrlSigner:
         arguments:

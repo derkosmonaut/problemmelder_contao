@@ -68,7 +68,18 @@ final class ReportListController extends AbstractFrontendModuleController
         $page = max(1, (int) $request->query->get('page_pm'.$model->id, 1));
 
         $total = ProblemReportModel::countForList($statuses, $visibilities, $filter);
-        $reports = ProblemReportModel::findForList($statuses, $visibilities, $filter, $perPage, ($page - 1) * $perPage);
+
+        // Gesamtzahl begrenzen (z. B. „die 5 neuesten Meldungen“), 0 = alle
+        $maxItems = (int) $model->pm_limit;
+
+        if ($maxItems > 0) {
+            $total = min($total, $maxItems);
+        }
+
+        $offset = ($page - 1) * $perPage;
+        $limit = min($perPage, max(0, $total - $offset));
+
+        $reports = $limit > 0 ? ProblemReportModel::findForList($statuses, $visibilities, $filter, $limit, $offset) : null;
 
         $jumpTo = $model->jumpTo ? PageModel::findById((int) $model->jumpTo) : null;
         $items = [];
@@ -77,6 +88,7 @@ final class ReportListController extends AbstractFrontendModuleController
             $items[] = $this->presenter->present($report, [
                 'showAssignee' => (bool) $model->pm_showAssignee,
                 'showImages' => (bool) $report->images_public || $this->access->isAdmin($model) || $this->access->isOwnReport($report),
+                'imageModule' => (int) $model->id,
                 'detailUrl' => $jumpTo ? $this->generateContentUrl($jumpTo, ['parameters' => '/'.$report->id]) : null,
             ]);
         }
@@ -89,6 +101,7 @@ final class ReportListController extends AbstractFrontendModuleController
 
         $template->set('items', $items);
         $template->set('module_id', (int) $model->id);
+        $template->set('show_filter', !$model->pm_hideFilter);
         $template->set('assignees', $model->pm_showAssignee ? $this->getAssigneeOptions() : []);
         $template->set('statuses', $allowedStatuses);
         $template->set('categories', $categories);

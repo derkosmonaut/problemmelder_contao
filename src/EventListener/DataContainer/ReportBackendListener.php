@@ -10,7 +10,9 @@ use Contao\DataContainer;
 use Derkosmonaut\ProblemmelderBundle\Enum\EntryType;
 use Derkosmonaut\ProblemmelderBundle\Enum\ReportStatus;
 use Derkosmonaut\ProblemmelderBundle\Model\ProblemReportModel;
+use Derkosmonaut\ProblemmelderBundle\Model\ProblemReportEntryModel;
 use Derkosmonaut\ProblemmelderBundle\Service\ImageProcessor;
+use Derkosmonaut\ProblemmelderBundle\Service\ReportNotifier;
 use Derkosmonaut\ProblemmelderBundle\Service\ReportPresenter;
 use Derkosmonaut\ProblemmelderBundle\Service\ReportWorkflow;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -25,12 +27,16 @@ final class ReportBackendListener
     /** Merkt sich Änderungen zwischen onbeforesubmit und onsubmit */
     private array $pendingChanges = [];
 
+    /** Neu angelegte Kommentare (für die Benachrichtigung nach dem Speichern) */
+    private array $newEntries = [];
+
     public function __construct(
         private readonly Security $security,
         private readonly ReportWorkflow $workflow,
         private readonly ReportPresenter $presenter,
         private readonly ImageProcessor $imageProcessor,
         private readonly TranslatorInterface $translator,
+        private readonly ReportNotifier $notifier,
     ) {
     }
 
@@ -70,6 +76,14 @@ final class ReportBackendListener
         foreach ($changes as $field => [$old, $new]) {
             $this->workflow->log($report, $types[$field], '', $old, $new, 'visibility' === $field, 0, $userId);
         }
+
+        if (isset($changes['assignee']) && $report->assignee) {
+            $this->notifier->notifyAssigned($report, 0, $userId);
+        }
+
+        if (isset($changes['status'])) {
+            $this->notifier->notifyStatusChanged($report, $changes['status'][0], '', 0, $userId);
+        }
     }
 
     #[AsCallback(table: 'tl_problem_report', target: 'config.ondelete')]
@@ -86,9 +100,27 @@ final class ReportBackendListener
         if (empty($current['author_user']) && empty($current['author_member'])) {
             $values['author_user'] = $this->getBackendUserId();
             $values['type'] = EntryType::Comment->value;
+            $this->newEntries[(int) $dc->id] = true;
         }
 
         return $values;
+    }
+
+    #[AsCallback(table: 'tl_problem_report_entry', target: 'config.onsubmit')]
+    public function notifyEntry(DataContainer $dc): void
+    {
+        if (!isset($this->newEntries[(int) $dc->id])) {
+            return;
+        }
+
+        unset($this->newEntries[(int) $dc->id]);
+
+        $entry = ProblemReportEntryModel::findById((int) $dc->id);
+        $report = $entry ? ProblemReportModel::findById((int) $entry->pid) : null;
+
+        if (null !== $report && !$entry->internal) {
+            $this->notifier->notifyComment($report, (string) $entry->text, 0, (int) $entry->author_user);
+        }
     }
 
     #[AsCallback(table: 'tl_problem_report_entry', target: 'list.sorting.child_record')]

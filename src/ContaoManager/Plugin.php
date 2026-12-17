@@ -9,6 +9,7 @@ use Contao\ManagerPlugin\Bundle\BundlePluginInterface;
 use Contao\ManagerPlugin\Bundle\Config\BundleConfig;
 use Contao\ManagerPlugin\Bundle\Parser\ParserInterface;
 use Contao\ManagerPlugin\Routing\RoutingPluginInterface;
+use Terminal42\NotificationCenterBundle\Terminal42NotificationCenterBundle;
 use Derkosmonaut\ProblemmelderBundle\ProblemmelderBundle;
 use Symfony\Component\Config\Loader\LoaderResolverInterface;
 use Symfony\Component\HttpKernel\KernelInterface;
@@ -19,7 +20,7 @@ final class Plugin implements BundlePluginInterface, RoutingPluginInterface
     public function getBundles(ParserInterface $parser): array
     {
         return [
-            BundleConfig::create(ProblemmelderBundle::class)->setLoadAfter([ContaoCoreBundle::class]),
+            BundleConfig::create(ProblemmelderBundle::class)->setLoadAfter([ContaoCoreBundle::class, Terminal42NotificationCenterBundle::class]),
         ];
     }
 

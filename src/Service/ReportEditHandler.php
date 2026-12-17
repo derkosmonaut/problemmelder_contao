@@ -22,6 +22,7 @@ final class ReportEditHandler
     public function __construct(
         private readonly AccessChecker $access,
         private readonly ReportWorkflow $workflow,
+        private readonly ReportNotifier $notifier,
     ) {
     }
 
@@ -71,6 +72,7 @@ final class ReportEditHandler
         }
 
         $memberId = $this->access->getMemberId();
+        $assigneeBefore = (int) $report->assignee;
         $comment = trim(mb_substr((string) $request->request->get('comment', ''), 0, 500));
         $internal = (bool) $request->request->get('internal');
 
@@ -92,14 +94,23 @@ final class ReportEditHandler
         // (sonst würde ein automatisches „zugewiesen“ durch die Zuweisung wieder überschrieben)
         $statusChanged = $status && $status->value !== (string) $request->request->get('status_before');
 
-        if ($statusChanged && \in_array($status, ReportStatus::selectable(), true)) {
-            // Kommentar hängt am Statuswechsel („erledigt – Firma war da“)
-            $this->workflow->changeStatus($report, $status, $memberId, 0, $comment, $internal);
-        } else {
-            $this->workflow->comment($report, $comment, $internal, $memberId);
+        if ((int) $report->assignee !== $assigneeBefore) {
+            $this->notifier->notifyAssigned($report, $memberId);
         }
 
-        // TODO: Benachrichtigungen (Notification Center) auslösen
+        if ($statusChanged && \in_array($status, ReportStatus::selectable(), true)) {
+            $statusBefore = $report->status;
+
+            // Kommentar hängt am Statuswechsel („erledigt – Firma war da“)
+            $this->workflow->changeStatus($report, $status, $memberId, 0, $comment, $internal);
+            $this->notifier->notifyStatusChanged($report, $statusBefore, $internal ? '' : $comment, $memberId);
+        } else {
+            $this->workflow->comment($report, $comment, $internal, $memberId);
+
+            if (!$internal) {
+                $this->notifier->notifyComment($report, $comment, $memberId);
+            }
+        }
 
         return true;
     }

@@ -14,6 +14,7 @@ use Contao\ModuleModel;
 use Derkosmonaut\ProblemmelderBundle\Model\ProblemReportModel;
 use Derkosmonaut\ProblemmelderBundle\Security\AccessChecker;
 use Derkosmonaut\ProblemmelderBundle\Service\ReportEditHandler;
+use Derkosmonaut\ProblemmelderBundle\Service\ReportNotifier;
 use Derkosmonaut\ProblemmelderBundle\Service\ReportPresenter;
 use Derkosmonaut\ProblemmelderBundle\Service\ReportWorkflow;
 use Symfony\Component\HttpFoundation\Request;
@@ -33,6 +34,7 @@ final class ReportReaderController extends AbstractFrontendModuleController
         private readonly ReportPresenter $presenter,
         private readonly ReportEditHandler $editHandler,
         private readonly ReportWorkflow $workflow,
+        private readonly ReportNotifier $notifier,
     ) {
     }
 
@@ -69,7 +71,9 @@ final class ReportReaderController extends AbstractFrontendModuleController
         $canReporterComment = $isOwn && $model->pm_allowReporterComments;
 
         if ($canReporterComment && $request->isMethod('POST') && $request->request->get('FORM_SUBMIT') === 'pm_reply_'.$report->id) {
-            $this->workflow->comment($report, mb_substr((string) $request->request->get('comment', ''), 0, 500), false, $this->access->getMemberId());
+            $reply = trim(mb_substr((string) $request->request->get('comment', ''), 0, 500));
+            $this->workflow->comment($report, $reply, false, $this->access->getMemberId());
+            $this->notifier->notifyComment($report, $reply, $this->access->getMemberId());
 
             throw new RedirectResponseException($selfUrl);
         }

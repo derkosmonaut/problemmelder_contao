@@ -40,6 +40,26 @@ Liste, Detailansicht, Verwaltung und „Meine Meldungen“ haben das Contao-Feld
 Die Fotos werden darauf umgerechnet, aber weiterhin nur über die signierte Route ausgeliefert. In der Detailansicht
 verlinkt jedes Foto auf das Original.
 
+## Benachrichtigungen (Notification Center)
+
+Das Notification Center (terminal42) wird automatisch mitinstalliert. Beim **„Datenbank aktualisieren“**
+legt die Erweiterung vier fertige Benachrichtigungen mit deutschen Texten an:
+
+| Benachrichtigung | Empfänger | Wann |
+|---|---|---|
+| Problemmelder: neue Meldung | `##admin_email##` | neue Meldung (Gäste: erst nach Bestätigung) |
+| Problemmelder: Zuweisung | `##assignee_email##` | Zuweisung, auch automatisch über die Kategorie |
+| Problemmelder: Statusänderung an Melder | `##reporter_email##` | Team ändert den Status |
+| Problemmelder: neuer Kommentar | `##recipient_email##` | öffentlicher Kommentar → jeweils die andere Seite |
+
+- **Werden bei Updates nie überschrieben oder neu angelegt** – jede Benachrichtigung wird genau einmal erzeugt
+  (gemerkt in `tl_problem_meta`). Auch eine gelöschte kommt nicht zurück.
+- **Abschalten:** im Notification Center die Nachricht deaktivieren. Es werden immer *alle* Benachrichtigungen
+  eines Typs verschickt – man kann also z. B. eine zweite „neue Meldung“ an eine weitere Adresse anlegen.
+- Interne Kommentare lösen keine Mail aus; niemand bekommt Mails über eigene Aktionen.
+- Für `##report_link##`: **System → Einstellungen → Problemmelder → Seite der Detailansicht** festlegen.
+- Absender: wie im Notification Center eingestellt, sonst die Admin-E-Mail der Website.
+
 ## Konzept in Kürze
 
 - **Status (fest):** unbestätigt → neu → zugewiesen → in Bearbeitung / wartend → erledigt / abgelehnt
@@ -111,7 +131,6 @@ src/Cron/CleanupCron              Datenschutz-Aufräumen
 
 ## Offen / nächste Schritte
 
-- [ ] Benachrichtigungen (Notification Center v2): neue Meldung, Zuweisung, Statuswechsel, Kommentar (`TODO` im Code)
 - [ ] GPS aus Foto-EXIF als Fallback (exifr), optionale Karte (Leaflet, Zwei-Klick)
 - [ ] QR-Codes mit signierten Orts-Links
 - [ ] Duplikate zusammenführen (`EntryType::Merge` ist vorbereitet)

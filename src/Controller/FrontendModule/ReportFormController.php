@@ -20,6 +20,7 @@ use Derkosmonaut\ProblemmelderBundle\Model\ProblemReportModel;
 use Derkosmonaut\ProblemmelderBundle\Security\AccessChecker;
 use Derkosmonaut\ProblemmelderBundle\Security\SpamGuard;
 use Derkosmonaut\ProblemmelderBundle\Service\ImageProcessor;
+use Derkosmonaut\ProblemmelderBundle\Service\ReportNotifier;
 use Derkosmonaut\ProblemmelderBundle\Service\ReportWorkflow;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -41,6 +42,7 @@ final class ReportFormController extends AbstractFrontendModuleController
         private readonly ReportWorkflow $workflow,
         private readonly OptIn $optIn,
         private readonly TranslatorInterface $translator,
+        private readonly ReportNotifier $notifier,
     ) {
     }
 
@@ -273,7 +275,11 @@ final class ReportFormController extends AbstractFrontendModuleController
 
         $this->workflow->log($report, EntryType::Created, memberId: (int) $memberId);
 
-        // TODO: Benachrichtigung an Zuständigen / Admins (Notification Center)
+        // Gäste: Benachrichtigungen erst nach der Bestätigung (confirmOptIn)
+        if (!$isGuest) {
+            $this->notifier->notifyNew($report, (int) $memberId);
+            $this->notifier->notifyAssigned($report);
+        }
 
         return $report;
     }
@@ -313,7 +319,8 @@ final class ReportFormController extends AbstractFrontendModuleController
                 $target = $report->assignee ? ReportStatus::Assigned : ReportStatus::New;
                 $this->workflow->changeStatus($report, $target);
 
-                // TODO: jetzt erst Zuständigen/Admins benachrichtigen
+                $this->notifier->notifyNew($report);
+                $this->notifier->notifyAssigned($report);
             }
         }
 

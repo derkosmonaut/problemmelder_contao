@@ -29,6 +29,7 @@
         --pm-radius: #{$pm-radius};
         --pm-border-width: #{$pm-border-width};
         --pm-preview-size: #{$pm-preview-size};
+        --pm-thumb-size: #{$pm-thumb-size};
         --pm-detail-image-size: #{$pm-detail-image-size};
 
         @each $status, $color in $pm-status-colors {
@@ -270,8 +271,8 @@ $border: var(--pm-border-width) solid var(--pm-color-border);
 
 :where(.pm-item__thumb) {
     grid-row: 1 / span 2;
-    width: var(--pm-preview-size);
-    height: var(--pm-preview-size);
+    width: var(--pm-thumb-size);
+    height: var(--pm-thumb-size);
     object-fit: cover;
     border-radius: var(--pm-radius);
 }

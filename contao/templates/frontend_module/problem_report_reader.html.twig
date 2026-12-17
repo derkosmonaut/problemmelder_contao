@@ -36,8 +36,8 @@
 
         {% if report.images is not empty %}
             <ul class="pm-detail__images">
-                {% for src in report.images %}
-                    <li><a href="{{ src }}" target="_blank"><img src="{{ src }}" alt="" loading="lazy"></a></li>
+                {% for image in report.images %}
+                    <li><a href="{{ image.full }}" target="_blank"><img src="{{ image.src }}" alt="" loading="lazy"></a></li>
                 {% endfor %}
             </ul>
         {% endif %}

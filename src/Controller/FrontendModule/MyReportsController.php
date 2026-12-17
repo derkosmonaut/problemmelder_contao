@@ -45,6 +45,8 @@ final class MyReportsController extends AbstractFrontendModuleController
         foreach (ProblemReportModel::findByReporter($memberId) ?? [] as $report) {
             $items[] = $this->presenter->present($report, [
                 'showAssignee' => (bool) $model->pm_showAssignee,
+                'showImages' => true,
+                'imageModule' => (int) $model->id,
                 'detailUrl' => $jumpTo ? $this->generateContentUrl($jumpTo, ['parameters' => '/'.$report->id]) : null,
             ]);
         }

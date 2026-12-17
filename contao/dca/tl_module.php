@@ -21,24 +21,24 @@ $dca['palettes'][ReportFormController::TYPE] = '{title_legend},name,headline,typ
     .'{template_legend:hide},customTpl,pm_includeCss;{protected_legend:hide},protected;{expert_legend:hide},cssID';
 
 $dca['palettes'][ReportListController::TYPE] = '{title_legend},name,headline,type;'
-    .'{pm_list_legend},pm_statuses,pm_showAssignee,perPage;'
+    .'{pm_list_legend},pm_statuses,pm_showAssignee,pm_limit,perPage,pm_hideFilter,imgSize;'
     .'{pm_roles_legend},pm_adminGroups;'
     .'{redirect_legend},jumpTo;'
     .'{template_legend:hide},customTpl,pm_includeCss;{protected_legend:hide},protected;{expert_legend:hide},cssID';
 
 $dca['palettes'][ReportReaderController::TYPE] = '{title_legend},name,headline,type;'
-    .'{pm_list_legend},pm_showAssignee,pm_allowReporterComments;'
+    .'{pm_list_legend},pm_showAssignee,pm_allowReporterComments,imgSize;'
     .'{pm_roles_legend},pm_adminGroups,pm_editorGroups,pm_assigneeGroups;'
     .'{template_legend:hide},customTpl,pm_includeCss;{protected_legend:hide},protected;{expert_legend:hide},cssID';
 
 $dca['palettes'][ReportAdminController::TYPE] = '{title_legend},name,headline,type;'
     .'{pm_roles_legend},pm_adminGroups,pm_editorGroups,pm_assigneeGroups;'
-    .'{pm_list_legend},perPage;'
+    .'{pm_list_legend},perPage,imgSize;'
     .'{redirect_legend},jumpTo;'
     .'{template_legend:hide},customTpl,pm_includeCss;{protected_legend:hide},protected;{expert_legend:hide},cssID';
 
 $dca['palettes'][MyReportsController::TYPE] = '{title_legend},name,headline,type;'
-    .'{pm_list_legend},pm_showAssignee;'
+    .'{pm_list_legend},pm_showAssignee,imgSize;'
     .'{redirect_legend},jumpTo;'
     .'{template_legend:hide},customTpl,pm_includeCss;{protected_legend:hide},protected;{expert_legend:hide},cssID';
 
@@ -158,4 +158,16 @@ $dca['fields']['pm_adminPage'] = [
     'eval' => ['fieldType' => 'radio', 'tl_class' => 'clr'],
     'sql' => ['type' => 'integer', 'unsigned' => true, 'default' => 0],
     'relation' => ['type' => 'hasOne', 'load' => 'lazy'],
+];
+
+$dca['fields']['pm_limit'] = [
+    'inputType' => 'text',
+    'eval' => ['rgxp' => 'natural', 'tl_class' => 'w50'],
+    'sql' => ['type' => 'smallint', 'unsigned' => true, 'default' => 0],
+];
+
+$dca['fields']['pm_hideFilter'] = [
+    'inputType' => 'checkbox',
+    'eval' => ['tl_class' => 'w50 m12'],
+    'sql' => ['type' => 'boolean', 'default' => false],
 ];

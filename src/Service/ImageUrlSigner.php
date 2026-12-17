@@ -21,24 +21,30 @@ final class ImageUrlSigner
     ) {
     }
 
-    public function generate(string $uuid): string
+    /**
+     * @param int $moduleId Frontend-Modul, dessen Einstellung „Bildgröße“ verwendet wird (0 = Original)
+     */
+    public function generate(string $uuid, int $moduleId = 0): string
     {
         $expires = time() + self::TTL;
+        $params = ['uuid' => $uuid, 'e' => $expires];
 
-        return $this->router->generate('problemmelder_image', [
-            'uuid' => $uuid,
-            'e' => $expires,
-            's' => $this->hash($uuid, $expires),
-        ]);
+        if ($moduleId > 0) {
+            $params['m'] = $moduleId;
+        }
+
+        $params['s'] = $this->hash($uuid, $moduleId, $expires);
+
+        return $this->router->generate('problemmelder_image', $params);
     }
 
-    public function verify(string $uuid, int $expires, string $signature): bool
+    public function verify(string $uuid, int $moduleId, int $expires, string $signature): bool
     {
-        return $expires >= time() && hash_equals($this->hash($uuid, $expires), $signature);
+        return $expires >= time() && hash_equals($this->hash($uuid, $moduleId, $expires), $signature);
     }
 
-    private function hash(string $uuid, int $expires): string
+    private function hash(string $uuid, int $moduleId, int $expires): string
     {
-        return substr(hash_hmac('sha256', $uuid.'|'.$expires, $this->secret.'problemmelder_image'), 0, 32);
+        return substr(hash_hmac('sha256', $uuid.'|'.$moduleId.'|'.$expires, $this->secret.'problemmelder_image'), 0, 32);
     }
 }

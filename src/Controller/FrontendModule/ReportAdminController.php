@@ -88,6 +88,7 @@ final class ReportAdminController extends AbstractFrontendModuleController
                 'showAssignee' => true,
                 'showReporter' => true,
                 'showImages' => true,
+                'imageModule' => (int) $model->id,
                 'detailUrl' => $jumpTo ? $this->generateContentUrl($jumpTo, ['parameters' => '/'.$report->id]) : null,
             ]);
             $item['edit_form'] = $this->editHandler->buildForm($report, $model);

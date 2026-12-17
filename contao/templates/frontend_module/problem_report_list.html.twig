@@ -4,6 +4,7 @@
 {% block content %}
     {% include '@Contao/problemmelder/_assets.html.twig' %}
 
+    {% if show_filter %}
     <form method="get" class="pm-filter" data-pm-filter="{{ module_id }}">
         <label for="pm-filter-status-{{ module_id }}">{{ 'PM.statusLabel'|trans }}</label>
         <select id="pm-filter-status-{{ module_id }}" name="status">
@@ -37,6 +38,7 @@
         {# Ohne JavaScript wird per Button gefiltert, mit JavaScript sofort beim Ändern #}
         <button type="submit" class="pm-filter__submit">{{ 'PM.filter'|trans }}</button>
     </form>
+    {% endif %}
 
     <div class="pm-results" data-pm-results="{{ module_id }}" aria-live="polite">
         {% if items is empty %}

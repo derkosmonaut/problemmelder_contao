@@ -26,3 +26,5 @@ $GLOBALS['TL_LANG']['tl_module']['pm_assigneeGroups'] = ['Zuweisbare Gruppen', '
 $GLOBALS['TL_LANG']['tl_module']['pm_includeCss'] = ['Standard-CSS einbinden', 'Bindet bundles/problemmelder/problemmelder.css ein. Deaktivieren, wenn das Theme die Styles selbst mitbringt (SCSS liegt unter vendor/derkosmonaut/problemmelder-contao/scss).'];
 $GLOBALS['TL_LANG']['tl_module']['pm_hideEmpty'] = ['Ausblenden, wenn nichts zugewiesen ist', 'Ohne offene Aufgaben wird das Modul gar nicht ausgegeben.'];
 $GLOBALS['TL_LANG']['tl_module']['pm_adminPage'] = ['Seite der Verwaltung', 'Link „Alle anzeigen“ führt zur Seite mit dem Modul „Problemmelder – Verwaltung“ (gefiltert auf „mir zugewiesen“).'];
+$GLOBALS['TL_LANG']['tl_module']['pm_limit'] = ['Anzahl Einträge', 'Höchstens so viele Meldungen ausgeben (z. B. 5 für „die neuesten Meldungen“). 0 = alle.'];
+$GLOBALS['TL_LANG']['tl_module']['pm_hideFilter'] = ['Filter ausblenden', 'Nur die Liste ohne Filterleiste ausgeben – praktisch für gekürzte Listen.'];
